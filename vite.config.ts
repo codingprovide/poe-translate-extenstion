@@ -20,15 +20,4 @@ export default defineConfig({
       origin: [/chrome-extension:\/\//],
     },
   },
-  build: {
-    rollupOptions: {
-      input: {
-        content: "src/content/main.ts",
-        background: "src/background/main.ts",
-      },
-      output: {
-        entryFileNames: "[name].js",
-      },
-    },
-  },
 });

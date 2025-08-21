@@ -18,7 +18,8 @@ export default defineManifest({
   content_scripts: [
     {
       js: ["src/content/main.ts"],
-      matches: ["https://*/*"],
+      matches: ["<all_urls>"],
+      exclude_matches: ["<all_urls>"], // 不會自動注入任何頁面
     },
   ],
   background: {

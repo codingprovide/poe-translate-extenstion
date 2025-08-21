@@ -17,15 +17,28 @@ async function setBadge(tabId: number, on: boolean) {
   }
 }
 
+function getContentScriptFilesFromManifest(): string[] {
+  const m = chrome.runtime.getManifest();
+  const files = new Set<string>();
+  for (const rule of m.content_scripts ?? []) {
+    for (const f of rule.js ?? []) files.add(f);
+  }
+  return Array.from(files);
+}
+
 async function injectContentIfNeeded(tabId: number) {
-  // 嘗試 ping content；若沒回應就注入
   try {
     await chrome.tabs.sendMessage(tabId, { type: "PING" }, { frameId: 0 });
-    return; // 已存在 content listener
+    return; // 已存在 content，略過
   } catch {
+    const files = getContentScriptFilesFromManifest();
+    if (files.length === 0) {
+      console.warn("No content scripts declared in manifest.");
+      return;
+    }
     await chrome.scripting.executeScript({
       target: { tabId },
-      files: ["content.js"],
+      files, // 重點：用 manifest 取得的檔名（dev/build 皆正確）
     });
   }
 }
